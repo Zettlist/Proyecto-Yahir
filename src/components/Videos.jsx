@@ -34,10 +34,20 @@ function searchUrl(q) {
   return `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
 }
 
+const FILTERS = [
+  { id: 'none',    label: 'Sin filtro', css: 'none' },
+  { id: 'bw',      label: 'Blanco y negro', css: 'grayscale(1) contrast(1.1)' },
+  { id: 'sepia',   label: 'Sepia retro', css: 'sepia(.85) contrast(1.05) brightness(1.05)' },
+  { id: 'vibrant', label: 'Vibrante', css: 'saturate(1.8) contrast(1.1)' },
+  { id: 'mundial', label: 'Rojo Mundial', css: 'sepia(1) hue-rotate(-30deg) saturate(3) contrast(1.1)' },
+  { id: 'cold',    label: 'Frío azul', css: 'hue-rotate(180deg) saturate(1.3) contrast(1.05)' }
+];
+
 export default function Videos() {
   const [active, setActive] = useState(null);   // {id,title,q}
   const [input, setInput] = useState('');
   const [err, setErr] = useState(null);
+  const [filter, setFilter] = useState('none');
 
   function loadInput() {
     const id = parseYouTubeId(input);
@@ -103,8 +113,26 @@ export default function Videos() {
               referrerPolicy="strict-origin-when-cross-origin"
               allowFullScreen
               loading="lazy"
-              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0 }}
+              style={{
+                position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0,
+                filter: FILTERS.find(f => f.id === filter)?.css || 'none',
+                transition: 'filter 250ms ease'
+              }}
             />
+          </div>
+
+          <div className="row" style={{ marginTop: 12 }} role="group" aria-label="Filtros de color">
+            {FILTERS.map(f => (
+              <button
+                key={f.id}
+                onClick={() => setFilter(f.id)}
+                aria-pressed={filter === f.id}
+                className={'btn ' + (filter === f.id ? 'cta' : 'secondary')}
+                style={{ padding: '8px 14px', minHeight: 38, fontSize: '.85rem' }}
+              >
+                {f.label}
+              </button>
+            ))}
           </div>
           <div className="row" style={{ marginTop: 12 }}>
             <a className="btn secondary" href={`https://www.youtube.com/watch?v=${active.id}`} target="_blank" rel="noreferrer noopener">
